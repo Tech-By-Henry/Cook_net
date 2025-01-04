@@ -10,7 +10,7 @@
         <!-- Header Section -->
         <div class="text-center mb-5">
             <h1 class="text-gradient fw-bold">
-                Welcome to the Cooking Website{% if request.user.is_authenticated %}, {{ request.user.username }}{% endif %}
+                Welcome to the Cooking Website{% if request.user.is_authenticated %}, <h style="font-size: 50px;">{{ request.user.username }}</h>{% endif %}
             </h1>
             <p class="text-muted">Discover and share amazing recipes!</p>
             <a href="{% url 'post_food' %}" class="btn btn-outline-success btn-lg px-5 create-recipe-btn">Create New Recipe</a>
@@ -212,6 +212,7 @@
             box-shadow: 0 4px 15px rgba(40, 167, 69, 0.6);
         }
 
+
         /* Pagination Styles */
         .pagination {
             justify-content: center;
@@ -259,7 +260,7 @@
                 -webkit-line-clamp: 3; /* Keep 3 lines on the smallest screens */
             }
         }
-z
+
     </style>
     {% endblock %}
     {% endblock %}

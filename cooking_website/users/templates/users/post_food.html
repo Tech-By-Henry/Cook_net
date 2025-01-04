@@ -108,8 +108,9 @@
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
         }
 
+        /* Remove Step */
         .remove-step {
-            background-color: #ff5e5e;
+            background-color: #1E90FF;  /* Bright blue */
             color: white;
             padding: 8px 16px;
             border-radius: 6px;
@@ -117,14 +118,16 @@
             font-weight: bold;
             cursor: pointer;
             margin-top: 10px;
+            transition: background-color 0.3s ease;
         }
-
+        
         .remove-step:hover {
-            background-color: #e04f4f;
+            background-color: #1C74D1;
         }
-
+        
+        /* Add Step Button */
         #add-step {
-            background-color: #6c757d;
+            background-color: #00bcd4;  /* Bright cyan */
             color: white;
             padding: 10px 20px;
             font-weight: bold;
@@ -133,10 +136,11 @@
             transition: background-color 0.3s ease;
             margin-top: 15px;
         }
-
+        
         #add-step:hover {
-            background-color: #5a6268;
+            background-color: #009688;  /* Dark cyan */
         }
+        
 
         .submit-btn {
             background-color: #28a745;
@@ -162,6 +166,11 @@
             margin-right: auto;
         }
 
+        .remove-step.disabled, .remove-step.blurred {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
     </style>
 </head>
 <body>
@@ -287,10 +296,17 @@
             // Ensure the remove button is hidden when there's only one step
             function toggleRemoveButtonVisibility() {
                 const removeButtons = stepsContainer.querySelectorAll('.remove-step');
-                if (removeButtons.length === 1) {
-                    removeButtons[0].classList.add('d-none');
+                if (removeButtons.length <= 1) {
+                    // Blur and disable the Remove Step button if only one step remains
+                    removeButtons.forEach(button => {
+                        button.disabled = true;
+                        button.classList.add('blurred');
+                    });
                 } else {
-                    removeButtons.forEach(button => button.classList.remove('d-none'));
+                    removeButtons.forEach(button => {
+                        button.disabled = false;
+                        button.classList.remove('blurred');
+                    });
                 }
             }
     
@@ -298,7 +314,7 @@
             toggleRemoveButtonVisibility();
         });
     </script>
-    
+        
     
 </body>
 </html>

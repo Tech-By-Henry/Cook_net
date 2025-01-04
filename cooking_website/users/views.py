@@ -5,6 +5,9 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from .models import FoodPost, Step
 from django.core.paginator import Paginator
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+
 
 
 def signup_login(request):
@@ -13,35 +16,51 @@ def signup_login(request):
     login_error = None
 
     if request.method == "POST":
-        # Check if the user is signing up
         if 'signup' in request.POST:
+            # Signup logic
             username = request.POST.get('username')
-            password = request.POST.get('password')
-            first_name = request.POST.get('first_name')
-            last_name = request.POST.get('last_name')
+            full_name = request.POST.get('full_name')
             email = request.POST.get('email')
+            password = request.POST.get('password')
+            confirm_password = request.POST.get('confirm_password')
 
-            # Check if username already exists
-            if User.objects.filter(username=username).exists():
+            # Validate password confirmation
+            if password != confirm_password:
+                signup_error = "Passwords do not match."
+            elif User.objects.filter(username=username).exists():
                 signup_error = "Username already exists."
             elif User.objects.filter(email=email).exists():
                 signup_error = "Email is already in use."
             else:
-                # Create new user
-                User.objects.create_user(username=username, password=password, 
-                                         first_name=first_name, last_name=last_name, email=email)
-                signup_success = "Signup successful! You can now log in."
+                # Split full name into first and last name
+                full_name_parts = full_name.split()
+                first_name = full_name_parts[0]
+                last_name = " ".join(full_name_parts[1:]) if len(full_name_parts) > 1 else ""
 
-        # Check if the user is logging in
+                # Validate password strength
+                try:
+                    validate_password(password)
+                    # Create user
+                    User.objects.create_user(
+                        username=username,
+                        password=password,
+                        first_name=first_name,
+                        last_name=last_name,
+                        email=email
+                    )
+                    signup_success = "Signup successful! You can now log in."
+                except ValidationError as e:
+                    signup_error = " ".join(e.messages)
+
         elif 'login' in request.POST:
+            # Login logic
             username = request.POST.get('username')
             password = request.POST.get('password')
 
-            # Authenticate user
             user = authenticate(request, username=username, password=password)
             if user:
                 login(request, user)
-                return redirect('home')  # Redirect to the home page after login
+                return redirect('home')
             else:
                 login_error = "Invalid username or password."
 
